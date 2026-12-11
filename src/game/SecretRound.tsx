@@ -56,7 +56,7 @@ export function SecretRound({
     <section className={`secret-round secret-${secret.status}`}>
       <div className="secret-kicker">
         <LockKeyhole aria-hidden="true" />
-        <span>بينك وبينه</span>
+        <span>همسة بينكما</span>
         <span className="secret-number">رسالتان خاصتان · لحظة كشف واحدة</span>
       </div>
 
@@ -104,7 +104,7 @@ export function SecretRound({
         <div className="countdown-view" role="status" aria-live="polite">
           <Sparkles aria-hidden="true" className="countdown-spark" />
           <p className="secret-overline">الرسالتان جاهزتان</p>
-          <h2>وش قال كل واحد للثاني؟</h2>
+          <h2>همسكما على وشك الانكشاف</h2>
           <div className="countdown-number" key={countdown} aria-label={countdown ? `${countdown} ثوانٍ` : "الكشف الآن"}>
             {countdown || "الآن"}
           </div>
@@ -116,7 +116,7 @@ export function SecretRound({
         <div className="reveal-view">
           <div className="reveal-heading">
             <Eye aria-hidden="true" />
-            <div><p className="secret-overline">وقت المصارحة</p><h2>{secret.title}</h2></div>
+            <div><p className="secret-overline">انكشف الهمس</p><h2>{secret.title}</h2></div>
           </div>
           <article className="answer-reveal mine">
             <p className="answer-author">رسالتك · {meName}</p>

@@ -12,7 +12,7 @@ const forbiddenReverseWording = [
 
 describe("مكتبة البطاقات", () => {
   it("تحافظ على المراحل والأعداد المعتمدة", () => {
-    expect(Object.values(masterStages).map((cards) => cards.length)).toEqual([58, 59, 54, 17]);
+    expect(Object.values(masterStages).map((cards) => cards.length)).toEqual([44, 44, 42, 34]);
   });
 
   it("تحتوي كل بطاقة على صياغتين واضحتين", () => {

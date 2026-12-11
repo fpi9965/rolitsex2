@@ -40,9 +40,9 @@ export function EntryScreen({ roomCode, pending, error, onCreate, onJoin, onNewR
       <section className="entry-layout">
         <header className="brand-header">
           <span className="brand-mark" aria-hidden="true"><Flame /></span>
-          <p className="eyebrow">ليلتكما. بلا حسابات. بلا متفرجين.</p>
+          <p className="eyebrow">ليلة خاصة. باب مغلق. جهازان.</p>
           <h1>روليت<br /><span>الإثارة</span></h1>
-          <p className="lede">بطاقة واحدة بتكليف مختلف لكل جهاز، و90 ثانية للتحدي، وسؤالان سريان لا ينكشفان إلا معاً.</p>
+          <p className="lede">تكليف جريء يختلف على كل جهاز، تسعون ثانية، وهمسة لا تُفتح إلا بينكما.</p>
         </header>
 
         <form className="entry-panel" onSubmit={submit}>

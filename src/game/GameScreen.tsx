@@ -32,10 +32,10 @@ type GameScreenProps = {
 
 function heatLabel(heat: number) {
   if (heat >= 100) return "ذروة اللهيب";
-  if (heat >= 75) return "لا تُطفئاها";
-  if (heat >= 50) return "الحرارة تصعد";
-  if (heat >= 25) return "الشرارة تكبر";
-  return "بداية هادئة";
+  if (heat >= 75) return "الجسد يذوب";
+  if (heat >= 50) return "الحرارة بينكما";
+  if (heat >= 25) return "الشرارة اشتعلت";
+  return "بداية الليل";
 }
 
 export function GameScreen(props: GameScreenProps) {

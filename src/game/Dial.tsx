@@ -17,6 +17,7 @@ export function Dial({ slots, cardSlot, version, spinning }: DialProps) {
         <span className="orb-spark orb-spark-two">✦</span>
         <span className="orb-spark orb-spark-three">✧</span>
       </div>
+      <div className="orb-ring orb-ring-inner" style={{ transform: `rotate(${-rotation * 0.65}deg)` }} aria-hidden="true" />
       <div className="orb-core">
         <span className="orb-glyph" aria-hidden="true">✦</span>
         <strong>{remaining}</strong>
