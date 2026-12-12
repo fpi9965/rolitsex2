@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Flame, Link2, ShieldCheck, Users } from "lucide-react";
 import type { Gender } from "@contracts/cards";
 import { trpc } from "@/providers/trpc";
+import { entrySubmit } from "./tease";
 
 type EntryScreenProps = {
   roomCode: string;
@@ -96,7 +97,7 @@ export function EntryScreen({ roomCode, pending, error, onCreate, onJoin, onNewR
 
           {error && <p className="error-message" role="alert">{error}</p>}
           <button className="primary-button" type="submit" disabled={pending || roomFull || genderTaken || Boolean(roomCode && !preview.data)}>
-            {pending ? "جارٍ تجهيز الغرفة…" : roomCode ? "ادخل الغرفة" : "أنشئ الغرفة واعرض الدعوة"}
+            {entrySubmit(gender, Boolean(roomCode), pending)}
           </button>
           {roomCode && (
             <button className="text-button entry-new-room" type="button" onClick={onNewRoom} disabled={pending}>

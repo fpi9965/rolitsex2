@@ -7,6 +7,7 @@ import { EntryScreen } from "@/game/EntryScreen";
 import { GameScreen } from "@/game/GameScreen";
 import { InvitePanel } from "@/game/InvitePanel";
 import { isSoundMuted, playSound, playSoundFromGesture, setSoundMuted, unlockAudio } from "@/game/audio";
+import { vibrateLastSeconds, vibrateReveal } from "@/game/haptics";
 import { clearSession, invitationCode, invitationUrl, loadSession, saveSession } from "@/game/session";
 import "./Home.css";
 
@@ -57,6 +58,7 @@ export default function Home() {
     if (revealedSecretId !== null && revealedSecretId !== previousRevealedSecret.current) {
       previousRevealedSecret.current = revealedSecretId;
       playSound("reveal");
+      vibrateReveal();
     }
   }, [revealedSecretId]);
 
@@ -194,7 +196,7 @@ export default function Home() {
             </div>
           </header>
           {notice && <div className="toast" role="status">{notice}</div>}
-          <InvitePanel code={state.code} meName={state.me.name} />
+          <InvitePanel code={state.code} meName={state.me.name} gender={state.me.gender} />
         </div>
       </main>
     );
@@ -221,7 +223,10 @@ export default function Home() {
       onNextStage={() => nextStage.mutate({ ...session, version: state.version })}
       onSubmitAnswer={(answer) => submitAnswer.mutate({ ...session, answer })}
       onFinishSecret={() => finishSecret.mutate({ ...session, version: state.version })}
-      onTimerTick={(second) => playSound(second <= 3 ? "tickFinal" : "tick")}
+      onTimerTick={(second) => {
+        playSound(second <= 3 ? "tickFinal" : "tick");
+        vibrateLastSeconds(second);
+      }}
       onTimerExpire={() => playSound("expire")}
       onShare={() => void shareRoom()}
       onLeave={leaveRoom}

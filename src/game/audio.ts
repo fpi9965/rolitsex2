@@ -43,6 +43,7 @@ export function setSoundMuted(value: boolean) {
   if (context && master) {
     master.gain.setValueAtTime(value ? 0 : 0.55, context.currentTime);
   }
+  if (value) stopDesirePulse();
 }
 
 function ensureContext(): AudioContext | null {
@@ -75,6 +76,9 @@ export async function unlockAudio(): Promise<boolean> {
   if (!audio) return false;
   try {
     if (audio.state === "suspended") await audio.resume();
+    if (audio.state === "running" && desire.enabled && !muted) {
+      if (desireTimer === null) beatDesire();
+    }
     return audio.state === "running";
   } catch {
     return false;
@@ -185,6 +189,47 @@ function breath(audio: AudioContext, output: GainNode, delay: number, duration: 
   source.stop(end + 0.025);
 }
 
+type DesireState = { heat: number; urgent: boolean; enabled: boolean };
+const desire: DesireState = { heat: 0, urgent: false, enabled: false };
+let desireTimer: ReturnType<typeof setTimeout> | null = null;
+
+function desireGapMs() {
+  const heat = Math.min(100, Math.max(0, desire.heat));
+  let gap = 2500 - heat * 14;
+  if (desire.urgent) gap = Math.min(gap, 620);
+  return gap;
+}
+
+function stopDesirePulse() {
+  if (desireTimer !== null) {
+    clearTimeout(desireTimer);
+    desireTimer = null;
+  }
+}
+
+function beatDesire() {
+  desireTimer = null;
+  if (!desire.enabled || muted || !context || !master || context.state !== "running") return;
+  const heat = Math.min(100, Math.max(0, desire.heat));
+  const volume = 0.018 + heat * 0.00028 + (desire.urgent ? 0.02 : 0);
+  heartbeat(context, master, 0, volume);
+  if (desire.urgent) breath(context, master, 0.05, 0.28, 0.01);
+  desireTimer = setTimeout(beatDesire, desireGapMs());
+}
+
+/** نبض قلب محلي يتسارع مع اللهيب ومع الثواني الأخيرة. لا يبدأ قبل فتح الصوت. */
+export function syncDesirePulse(heat: number, urgent: boolean, enabled: boolean) {
+  desire.heat = heat;
+  desire.urgent = urgent;
+  desire.enabled = enabled;
+  if (!enabled || muted) {
+    stopDesirePulse();
+    return;
+  }
+  if (!context || !master || context.state !== "running") return;
+  if (desireTimer === null) beatDesire();
+}
+
 function scheduleEffect(effect: SoundEffect, audio: AudioContext, output: GainNode) {
   switch (effect) {
     case "spin":
@@ -226,14 +271,10 @@ function scheduleEffect(effect: SoundEffect, audio: AudioContext, output: GainNo
       tone(audio, output, 220, 0.15, 0.34, 0.045, "sine");
       break;
     case "reveal":
-      breath(audio, output, 0, 1.05, 0.035);
-      heartbeat(audio, output, 0, 0.05);
-      heartbeat(audio, output, 0.38, 0.04);
-      tone(audio, output, 392, 0.08, 0.44, 0.045);
-      tone(audio, output, 523.25, 0.18, 0.46, 0.05);
-      tone(audio, output, 659.25, 0.3, 0.48, 0.05);
-      tone(audio, output, 783.99, 0.42, 0.5, 0.045);
-      tone(audio, output, 1046.5, 0.56, 0.52, 0.032);
+      breath(audio, output, 0, 1.35, 0.03);
+      breath(audio, output, 0.55, 0.9, 0.016);
+      heartbeat(audio, output, 0.08, 0.04);
+      glide(audio, output, 220, 140, 0.2, 0.7, 0.02);
       break;
   }
 }

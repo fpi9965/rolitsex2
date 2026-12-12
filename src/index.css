@@ -66,13 +66,27 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 }
 .suspense-cover strong { font-family: var(--display); font-size: 1.35rem; font-weight: 700; line-height: 1.7; }
 .suspense-cover p { opacity: 0.78; margin: 0; }
+.teaser-line {
+  max-width: 26ch;
+  margin: 0;
+  color: var(--gold-300);
+  font-family: var(--display);
+  font-size: 1.28rem;
+  font-weight: 700;
+  line-height: 1.75;
+}
 .suspense-symbol {
   font-size: 2.4rem;
   color: var(--gold-300);
   text-shadow: 0 0 22px rgba(243, 221, 176, 0.65);
   animation: suspense-pulse 1.35s ease-in-out infinite alternate;
 }
-.suspense-content { animation: suspense-appear 0.9s cubic-bezier(0.16, 0.84, 0.32, 1) both; }
+.suspense-content { animation: curtain-open 1.05s cubic-bezier(0.16, 0.84, 0.32, 1) both; }
+@keyframes curtain-open {
+  0% { clip-path: inset(0 0 100% 0); opacity: 0; filter: blur(8px); }
+  45% { filter: blur(0); opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; filter: blur(0); }
+}
 @keyframes suspense-pulse {
   from { opacity: 0.45; transform: scale(0.86) rotate(-8deg); filter: blur(0.2px); }
   to { opacity: 1; transform: scale(1.12) rotate(8deg); filter: blur(0); }
