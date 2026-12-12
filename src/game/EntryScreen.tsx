@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Flame, Link2, ShieldCheck, Users } from "lucide-react";
 import type { Gender } from "@contracts/cards";
 import { trpc } from "@/providers/trpc";
+import { CoupleKiss } from "./LineArt";
 import { entrySubmit } from "./tease";
 
 type EntryScreenProps = {
@@ -43,6 +44,7 @@ export function EntryScreen({ roomCode, pending, error, onCreate, onJoin, onNewR
           <span className="brand-mark" aria-hidden="true"><Flame /></span>
           <p className="eyebrow">ليلة خاصة. باب مغلق. جهازان.</p>
           <h1>روليت<br /><span>الإثارة</span></h1>
+          <CoupleKiss className="entry-hero" />
           <p className="lede">تكليف جريء يختلف على كل جهاز، تسعون ثانية، وهمسة لا تُفتح إلا بينكما.</p>
         </header>
 

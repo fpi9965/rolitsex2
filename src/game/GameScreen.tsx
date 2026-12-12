@@ -5,6 +5,7 @@ import { Flame, LogOut, RefreshCw, Share2, Volume2, VolumeX, WifiOff } from "luc
 import type { RoomState } from "@contracts/game";
 import { CARD_HEAT, SKIP_HEAT, STAGES } from "@contracts/game";
 import { Dial } from "./Dial";
+import { CardMotif, LipsMark, StageSketch } from "./LineArt";
 import { CardTimer } from "./CardTimer";
 import { SecretRound } from "./SecretRound";
 import {
@@ -148,6 +149,10 @@ export function GameScreen(props: GameScreenProps) {
             ))}
           </ol>
 
+          <figure className="stage-art">
+            <StageSketch key={state.stage} stage={state.stage} />
+          </figure>
+
           <section className="atmosphere-picker" aria-label="مستوى الأجواء">
             <p>أجواء ليلتكما <span aria-hidden="true">✦</span></p>
             <div className="atmosphere-options" role="group" aria-label="اختيار الأجواء">
@@ -219,9 +224,12 @@ export function GameScreen(props: GameScreenProps) {
                   />
                   {!cardVisible ? (
                     <div className="suspense-cover" role="status">
-                      <span className="suspense-symbol" aria-hidden="true">✦</span>
+                      <CardMotif />
                       <strong>{coverTitle(state.stage, gender, state.me.isTurn)}</strong>
-                      <p className="teaser-line">{cardTeaser(state.stage, gender, state.version + (state.card.slot ?? 0))}</p>
+                      <div className="teaser-row">
+                        <LipsMark />
+                        <p className="teaser-line">{cardTeaser(state.stage, gender, state.version + (state.card.slot ?? 0))}</p>
+                      </div>
                       <button type="button" className="secondary-button" onClick={() => { setEarlyRevealVersion(cardVersion); setRevealedVersion(cardVersion); vibrateReveal(); void playSoundFromGesture("reveal"); }}>
                         {revealButton(gender)}
                       </button>

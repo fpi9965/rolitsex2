@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Eye, LockKeyhole, PenLine, Sparkles } from "lucide-react";
 import type { Gender } from "@contracts/cards";
 import type { SecretState } from "@contracts/game";
+import { HeartFlame, LipsMark } from "./LineArt";
 import { secretFinish, secretHold, secretPlaceholder, secretSeal } from "./tease";
 import { draftKey } from "./session";
 import { useServerTime } from "./useServerTime";
@@ -118,6 +119,7 @@ export function SecretRound({
 
       {secret.status === "revealed" && (
         <div className="reveal-view">
+          <div className="reveal-marks" aria-hidden="true"><LipsMark /><HeartFlame /></div>
           <div className="reveal-heading">
             <Eye aria-hidden="true" />
             <div><p className="secret-overline">انكشف الهمس</p><h2>{secret.title}</h2></div>
