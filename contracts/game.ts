@@ -1,10 +1,10 @@
 import type { Gender } from "./cards";
 
 export const STAGES = [
-  { id: 1, name: "صريح", hint: "أسئلة تفتح الشهية" },
-  { id: 2, name: "مثير", hint: "قبلات ولمسات" },
-  { id: 3, name: "مداعبة", hint: "تقارب بلا استعجال" },
-  { id: 4, name: "وضعيات", hint: "الخاتمة المشتركة" },
+  { id: 1, name: "همس", hint: "شهوة تُقال بصوت واطي" },
+  { id: 2, name: "لمس", hint: "قبلات وأيدٍ جريئة" },
+  { id: 3, name: "لسان", hint: "فم ويد بلا حياء" },
+  { id: 4, name: "ذروة", hint: "إيلاج حتى القذف" },
 ] as const;
 
 export const SECRET_COUNTDOWN_MS = 4000;

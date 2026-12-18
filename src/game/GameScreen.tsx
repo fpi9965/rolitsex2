@@ -1,11 +1,30 @@
-import { useEffect, useRef, useState } from "react";
-import { playSound, playSoundFromGesture } from "./audio";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { playSound, playSoundFromGesture, syncDesirePulse } from "./audio";
+import { vibrateReveal } from "./haptics";
 import { Flame, LogOut, RefreshCw, Share2, Volume2, VolumeX, WifiOff } from "lucide-react";
 import type { RoomState } from "@contracts/game";
 import { CARD_HEAT, SKIP_HEAT, STAGES } from "@contracts/game";
 import { Dial } from "./Dial";
+import { CardMotif, LipsMark, StageSketch } from "./LineArt";
 import { CardTimer } from "./CardTimer";
 import { SecretRound } from "./SecretRound";
+import {
+  cardAfter,
+  cardTeaser,
+  coverTitle,
+  doneLabel,
+  emptyStage,
+  heatBand,
+  heatCopy,
+  nextStageLabel,
+  revealButton,
+  secretFoot,
+  skipLabel,
+  spinLabel,
+  streakCopy,
+  turnTitle,
+  waitHint,
+} from "./tease";
 
 type GameScreenProps = {
   state: RoomState;
@@ -30,14 +49,6 @@ type GameScreenProps = {
   onLeave: () => void;
 };
 
-function heatLabel(heat: number) {
-  if (heat >= 100) return "ذروة اللهيب";
-  if (heat >= 75) return "لا تُطفئاها";
-  if (heat >= 50) return "الحرارة تصعد";
-  if (heat >= 25) return "الشرارة تكبر";
-  return "بداية هادئة";
-}
-
 export function GameScreen(props: GameScreenProps) {
   const { state, busy, actionError, secretError, connected, refreshing } = props;
   const cardRef = useRef<HTMLElement>(null);
@@ -60,12 +71,27 @@ export function GameScreen(props: GameScreenProps) {
   const [earlyRevealVersion, setEarlyRevealVersion] = useState<number | null>(null);
   const cardVisible = cardVersion !== null && (revealedVersion === cardVersion || earlyRevealVersion === cardVersion);
   const revealDelay = state.me.isTurn ? 2500 : 6000;
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+  const onSecond = useCallback((seconds: number, expired: boolean) => {
+    setSecondsLeft(expired ? 0 : seconds);
+  }, []);
+  const urgent = secondsLeft !== null && secondsLeft > 0 && secondsLeft <= 10;
+  const gender = state.me.gender;
+
+  useEffect(() => {
+    syncDesirePulse(state.heat, urgent, true);
+    return () => syncDesirePulse(0, false, false);
+  }, [state.heat, urgent]);
 
   useEffect(() => {
     if (cardVersion === null) return;
     const timeout = window.setTimeout(() => {
-      setRevealedVersion(cardVersion);
-      playSound("reveal");
+      setRevealedVersion((current) => {
+        if (current === cardVersion) return current;
+        playSound("reveal");
+        vibrateReveal();
+        return cardVersion;
+      });
     }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : revealDelay);
     return () => window.clearTimeout(timeout);
   }, [cardVersion, revealDelay]);
@@ -80,7 +106,7 @@ export function GameScreen(props: GameScreenProps) {
   }, [cardVersion]);
 
   return (
-    <main className={`app-shell game-screen atmosphere-${atmosphere}`}>
+    <main className={`app-shell game-screen atmosphere-${atmosphere} heat-${heatBand(state.heat)}${urgent ? " timer-urgent" : ""}`}>
       <div className="ambient" aria-hidden="true" />
       {props.notice && <div className="toast" role="status">{props.notice}</div>}
       <div className="game-wrap">
@@ -123,6 +149,10 @@ export function GameScreen(props: GameScreenProps) {
             ))}
           </ol>
 
+          <figure className="stage-art">
+            <StageSketch key={state.stage} stage={state.stage} />
+          </figure>
+
           <section className="atmosphere-picker" aria-label="مستوى الأجواء">
             <p>أجواء ليلتكما <span aria-hidden="true">✦</span></p>
             <div className="atmosphere-options" role="group" aria-label="اختيار الأجواء">
@@ -137,15 +167,15 @@ export function GameScreen(props: GameScreenProps) {
           </section>
           <div className="heat-panel">
             <div className="heat-heading">
-              <span><Flame aria-hidden="true" /> {heatLabel(state.heat)}</span>
+              <span><Flame aria-hidden="true" /> {heatCopy(state.heat, state.stage, gender)}</span>
               <strong>{state.heat}%</strong>
             </div>
             <div className="heat-track" role="progressbar" aria-label="مؤشر اللهيب" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.heat}>
               <span style={{ transform: `scaleX(${state.heat / 100})` }} />
             </div>
             <div className="heat-foot">
-              <span>{state.streak > 0 ? `سلسلة مشتعلة ×${state.streak}` : "أكملا بطاقة لبدء السلسلة"}</span>
-              <span>{state.secret ? "القرص متوقف للهمسة" : state.secretIn === 1 ? "بطاقة حتى الهمسة" : "بطاقتان حتى الهمسة"}</span>
+              <span>{streakCopy(state.streak, gender)}</span>
+              <span>{secretFoot(Boolean(state.secret), state.secretIn, gender)}</span>
             </div>
           </div>
 
@@ -153,6 +183,7 @@ export function GameScreen(props: GameScreenProps) {
             <SecretRound
               key={state.secret.id}
               secret={state.secret}
+              gender={gender}
               roomCode={state.code}
               meId={state.me.id}
               meName={state.me.name}
@@ -166,7 +197,7 @@ export function GameScreen(props: GameScreenProps) {
           ) : (
             <>
               <div className={state.me.isTurn ? "turn-banner my-turn" : "turn-banner"} role="status">
-                <p>{state.me.isTurn ? "الدور عليك" : `الدور على ${state.partner?.name}`}</p>
+                <p>{turnTitle(state.stage, gender, state.me.isTurn, state.partner?.name ?? "الطرف الآخر", state.partner?.gender ?? null)}</p>
                 <span>{stage.hint}</span>
               </div>
 
@@ -174,54 +205,63 @@ export function GameScreen(props: GameScreenProps) {
                 <Dial slots={state.slots} cardSlot={state.card?.slot ?? null} version={state.version} spinning={props.spinning} />
                 {state.me.isTurn && !state.card && (
                   <button className="spin-button" type="button" onClick={props.onSpin} disabled={busy || state.remaining === 0}>
-                    {busy ? "جارٍ اختيار البطاقة…" : "أدر القرص"}
+                    {spinLabel(state.stage, gender, busy)}
                   </button>
                 )}
               </div>
 
               {state.card && (
                 <article ref={cardRef} className={`question-card suspense-card${cardVisible ? " suspense-revealed" : " suspense-hidden"}`} aria-live="polite">
+                  <div className="silk-curtain" aria-hidden="true" />
                   <CardTimer
                     endsAt={state.card.endsAt}
                     serverTime={state.serverTime}
+                    stage={state.stage}
+                    gender={gender}
                     onTick={props.onTimerTick}
                     onExpire={props.onTimerExpire}
+                    onSecond={onSecond}
                   />
                   {!cardVisible ? (
                     <div className="suspense-cover" role="status">
-                      <span className="suspense-symbol" aria-hidden="true">✦</span>
-                      <strong>{state.me.isTurn ? "لحظة… البطاقة تختار مفاجأتك" : "دور الطرف الآخر أولاً… ومفاجأتك قادمة"}</strong>
-                      <p>استعدّا للكشف عن التحدي</p>
-                      <button type="button" className="secondary-button" onClick={() => { setEarlyRevealVersion(cardVersion); void playSoundFromGesture("reveal"); }}>اكشف البطاقة الآن</button>
+                      <CardMotif />
+                      <strong>{coverTitle(state.stage, gender, state.me.isTurn)}</strong>
+                      <div className="teaser-row">
+                        <LipsMark />
+                        <p className="teaser-line">{cardTeaser(state.stage, gender, state.version + (state.card.slot ?? 0))}</p>
+                      </div>
+                      <button type="button" className="secondary-button" onClick={() => { setEarlyRevealVersion(cardVersion); setRevealedVersion(cardVersion); vibrateReveal(); void playSoundFromGesture("reveal"); }}>
+                        {revealButton(gender)}
+                      </button>
                     </div>
                   ) : (
                     <div className="suspense-content">
                   <p className="card-owner">بطاقة {state.card.forName} · دورك الخاص</p>
                   <p className="question-text">{state.card.text}</p>
-                  <p className="card-tease">هذه بطاقتك وحدك الآن. بعد إنهائها يأتي دور الطرف الآخر بمفاجأة مختلفة. يمكنكما التخطي متى شئتما.</p>
+                  <p className="card-tease">{cardAfter(state.stage, gender)}</p>
                     </div>
                   )}
                 </article>
               )}
 
-              {!state.card && state.remaining === 0 && <p className="empty-stage" role="status">اكتملت بطاقات المرحلة. افتحا المرحلة التالية.</p>}
+              {!state.card && state.remaining === 0 && <p className="empty-stage" role="status">{emptyStage(gender)}</p>}
               {actionError && <p className="error-message" role="alert">{actionError}</p>}
 
               {state.me.isTurn ? (
                 <div className="game-actions">
                   {state.card ? (
                     <>
-                      <button className="done-button" type="button" onClick={props.onDone} disabled={busy}>تمّت البطاقة <bdi>+{CARD_HEAT}</bdi></button>
-                      <button className="skip-button" type="button" onClick={props.onSkip} disabled={busy}>تخطّي <bdi>−{SKIP_HEAT}</bdi></button>
+                      <button className="done-button" type="button" onClick={props.onDone} disabled={busy}>{doneLabel(state.stage, gender)} <bdi>+{CARD_HEAT}</bdi></button>
+                      <button className="skip-button" type="button" onClick={props.onSkip} disabled={busy}>{skipLabel(state.stage, gender)} <bdi>−{SKIP_HEAT}</bdi></button>
                     </>
                   ) : (
                     <button className="next-button" type="button" onClick={props.onNextStage} disabled={busy}>
-                      {state.stage === 4 ? "جولة جديدة من البداية" : "المرحلة التالية"}
+                      {nextStageLabel(state.stage, gender)}
                     </button>
                   )}
                 </div>
               ) : (
-                <p className="turn-hint">التحديث يصل تلقائياً. أزرار البطاقة تظهر على جهاز صاحب الدور فقط.</p>
+                <p className="turn-hint">{waitHint(gender)}</p>
               )}
             </>
           )}

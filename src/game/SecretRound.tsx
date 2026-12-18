@@ -1,11 +1,15 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Eye, LockKeyhole, PenLine, Sparkles } from "lucide-react";
+import type { Gender } from "@contracts/cards";
 import type { SecretState } from "@contracts/game";
+import { HeartFlame, LipsMark } from "./LineArt";
+import { secretFinish, secretHold, secretPlaceholder, secretSeal } from "./tease";
 import { draftKey } from "./session";
 import { useServerTime } from "./useServerTime";
 
 type SecretRoundProps = {
   secret: SecretState;
+  gender: Gender;
   roomCode: string;
   meId: number;
   meName: string;
@@ -19,6 +23,7 @@ type SecretRoundProps = {
 
 export function SecretRound({
   secret,
+  gender,
   roomCode,
   meId,
   meName,
@@ -56,7 +61,7 @@ export function SecretRound({
     <section className={`secret-round secret-${secret.status}`}>
       <div className="secret-kicker">
         <LockKeyhole aria-hidden="true" />
-        <span>بينك وبينه</span>
+        <span>همسة بينكما</span>
         <span className="secret-number">رسالتان خاصتان · لحظة كشف واحدة</span>
       </div>
 
@@ -72,7 +77,7 @@ export function SecretRound({
             onChange={(event) => setAnswer(event.target.value)}
             maxLength={300}
             rows={5}
-            placeholder="قول اللي بخاطرك بطريقتك… محد بيشوفه قبل لحظة الكشف"
+            placeholder={secretPlaceholder(gender)}
             required
           />
           <div className="answer-meta">
@@ -81,7 +86,7 @@ export function SecretRound({
           </div>
           <button className="primary-button seal-button" type="submit" disabled={!answer.trim() || isPending}>
             <PenLine aria-hidden="true" />
-            {isPending ? "جارٍ حفظ رسالتك…" : "أرسل رسالتي للكشف لاحقًا"}
+            {secretSeal(gender, isPending)}
           </button>
         </form>
       )}
@@ -90,7 +95,7 @@ export function SecretRound({
         <div className="sealed-waiting">
           <span className="sealed-icon"><LockKeyhole aria-hidden="true" /></span>
           <p className="secret-overline">رسالتك محفوظة</p>
-          <h2>{secret.partnerSubmitted ? "الرسالتان جاهزتان" : `بانتظار إجابة ${partnerName}`}</h2>
+          <h2>{secretHold(gender, partnerName, secret.partnerSubmitted)}</h2>
           <p className="secret-question">رسالتك عن: {secret.question}</p>
           <blockquote>{secret.myAnswer}</blockquote>
           <div className="waiting-indicator" role="status">
@@ -104,7 +109,7 @@ export function SecretRound({
         <div className="countdown-view" role="status" aria-live="polite">
           <Sparkles aria-hidden="true" className="countdown-spark" />
           <p className="secret-overline">الرسالتان جاهزتان</p>
-          <h2>وش قال كل واحد للثاني؟</h2>
+          <h2>همسكما على وشك الانكشاف</h2>
           <div className="countdown-number" key={countdown} aria-label={countdown ? `${countdown} ثوانٍ` : "الكشف الآن"}>
             {countdown || "الآن"}
           </div>
@@ -114,9 +119,10 @@ export function SecretRound({
 
       {secret.status === "revealed" && (
         <div className="reveal-view">
+          <div className="reveal-marks" aria-hidden="true"><LipsMark /><HeartFlame /></div>
           <div className="reveal-heading">
             <Eye aria-hidden="true" />
-            <div><p className="secret-overline">وقت المصارحة</p><h2>{secret.title}</h2></div>
+            <div><p className="secret-overline">انكشف الهمس</p><h2>{secret.title}</h2></div>
           </div>
           <article className="answer-reveal mine">
             <p className="answer-author">رسالتك · {meName}</p>
@@ -130,7 +136,7 @@ export function SecretRound({
           </article>
           <p className="reveal-challenge">اختارا فكرة عجبتكما من الرسالتين، وقررا سوا إذا ودكما تجربانها.</p>
           <button className="primary-button" type="button" onClick={onFinish} disabled={isPending}>
-            {isPending ? "جارٍ العودة…" : "نكمل مفاجآتنا"}
+            {secretFinish(gender, isPending)}
           </button>
         </div>
       )}

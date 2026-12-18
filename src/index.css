@@ -1,24 +1,29 @@
 :root {
-  --ink-950: oklch(0.14 0.025 12);
-  --ink-900: oklch(0.18 0.035 12);
-  --ink-800: oklch(0.245 0.045 12);
-  --ember-500: oklch(0.7 0.19 38);
-  --ember-700: oklch(0.5 0.16 32);
-  --wine-600: oklch(0.42 0.15 8);
-  --gold-400: oklch(0.8 0.11 70);
-  --cream-100: oklch(0.94 0.025 55);
-  --cream-300: oklch(0.78 0.035 45);
+  --ink-950: #070406;
+  --ink-900: #14080d;
+  --ink-800: #2a121b;
+  --crimson-500: #c42a52;
+  --crimson-700: #7c1636;
+  --wine-800: #4c1024;
+  --gold-300: #f3ddb0;
+  --gold-500: #d4b06a;
+  --gold-700: #8d6a34;
+  --cream-100: #f8f0e8;
+  --cream-300: #c9b3a8;
+  --blush-200: #f0c7c2;
   --ink: var(--ink-950);
-  --surface: var(--ink-900);
-  --surface-raised: var(--ink-800);
-  --ember: var(--ember-500);
-  --ember-dark: var(--ember-700);
-  --wine: var(--wine-600);
-  --gold: var(--gold-400);
+  --surface: rgba(20, 8, 13, 0.82);
+  --surface-raised: #2a121b;
+  --ember: var(--crimson-500);
+  --ember-dark: var(--crimson-700);
+  --wine: var(--wine-800);
+  --gold: var(--gold-300);
   --cream: var(--cream-100);
   --muted: var(--cream-300);
-  --line: oklch(0.8 0.11 70 / 0.2);
-  --danger: oklch(0.8 0.14 35);
+  --line: rgba(243, 221, 176, 0.22);
+  --danger: #e58980;
+  --display: "Amiri", "Tajawal", "Noto Naskh Arabic", serif;
+  --sans: "Tajawal", "Noto Sans Arabic", "Noto Kufi Arabic", Tahoma, sans-serif;
   color-scheme: dark;
 }
 
@@ -30,27 +35,120 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: hidden;
-  background: var(--ink);
+  background:
+    radial-gradient(ellipse 90% 46% at 100% -8%, rgba(196, 42, 82, 0.28), transparent 62%),
+    radial-gradient(ellipse 80% 42% at 0% 110%, rgba(76, 16, 36, 0.55), transparent 70%),
+    var(--ink);
   color: var(--cream);
-  font-family: "Noto Kufi Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+  font-family: var(--sans);
   font-size: 16px;
-  line-height: 1.65;
+  font-weight: 500;
+  line-height: 1.7;
   -webkit-tap-highlight-color: transparent;
 }
 button, input, textarea { font: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: not-allowed; }
 button, a, input { -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-::selection { background: var(--wine); color: var(--cream); }
+:focus-visible { outline: 2px solid var(--gold-500); outline-offset: 3px; }
+::selection { background: var(--crimson-700); color: var(--cream); }
 
-/* Staggered suspenseful card reveal */
 .suspense-card { position: relative; overflow: hidden; }
-.suspense-cover { min-height: 190px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; text-align: center; padding: 18px 8px; }
-.suspense-cover strong { font-size: 1.15rem; line-height: 1.7; }
-.suspense-cover p { opacity: .75; margin: 0; }
-.suspense-symbol { font-size: 2.5rem; animation: suspense-pulse 1.15s ease-in-out infinite alternate; }
-.suspense-content { animation: suspense-appear .7s ease-out both; }
-@keyframes suspense-pulse { from { opacity: .45; transform: scale(.85) rotate(-10deg); } to { opacity: 1; transform: scale(1.16) rotate(10deg); } }
-@keyframes suspense-appear { from { opacity: 0; transform: translateY(14px); filter: blur(5px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
-@media (prefers-reduced-motion: reduce) { .suspense-symbol, .suspense-content { animation: none; } }
+.suspense-cover {
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: 22px 8px 8px;
+}
+.suspense-cover strong { font-family: var(--display); font-size: 1.35rem; font-weight: 700; line-height: 1.7; }
+.suspense-cover p { opacity: 0.78; margin: 0; }
+.teaser-line {
+  max-width: 26ch;
+  margin: 0;
+  color: var(--gold-300);
+  font-family: var(--display);
+  font-size: 1.28rem;
+  font-weight: 700;
+  line-height: 1.75;
+}
+.line-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  --line-glow: 0.45;
+  filter: drop-shadow(0 0 7px rgba(196, 42, 82, var(--line-glow)));
+}
+.line-stroke,
+.line-aura {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.line-stroke { stroke: #f3ddb0; stroke-width: 1.65; }
+.line-aura { stroke: #c42a52; stroke-width: 3.4; opacity: 0.55; }
+.line-sway { transform-origin: center; transform-box: fill-box; }
+.line-art.card-motif { width: 92px; margin-inline: auto; }
+.line-art.mark { width: 42px; height: auto; flex: 0 0 auto; }
+.teaser-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.teaser-row .teaser-line { min-width: 0; text-align: start; }
+.reveal-marks { display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 8px; }
+.entry-hero { width: auto; height: 124px; max-width: 100%; margin: 2px auto 6px; }
+.stage-art {
+  width: min(100%, 300px);
+  margin: 0 auto 8px;
+}
+.app-shell { --line-glow: 0.42; }
+.heat-warm { --line-glow: 0.58; }
+.heat-mid { --line-glow: 0.72; }
+.heat-high { --line-glow: 0.88; }
+.heat-peak { --line-glow: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .line-sway { animation: line-sway 7.5s ease-in-out infinite; }
+  .line-art { animation: line-breathe 6.5s ease-in-out infinite; }
+  .line-stroke {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: line-draw 1.7s ease forwards;
+  }
+  .line-stroke.d1 { animation-delay: 0.12s; }
+  .line-stroke.d2 { animation-delay: 0.28s; }
+  .line-stroke.d3 { animation-delay: 0.44s; }
+}
+@keyframes line-draw { to { stroke-dashoffset: 0; } }
+@keyframes line-sway {
+  0%, 100% { transform: translateY(0) rotate(-0.7deg); }
+  50% { transform: translateY(-3px) rotate(0.7deg); }
+}
+@keyframes line-breathe {
+  0%, 100% { opacity: 0.86; }
+  50% { opacity: 1; }
+}
+.suspense-symbol {
+  font-size: 2.4rem;
+  color: var(--gold-300);
+  text-shadow: 0 0 22px rgba(243, 221, 176, 0.65);
+  animation: suspense-pulse 1.35s ease-in-out infinite alternate;
+}
+.suspense-content { animation: curtain-open 1.05s cubic-bezier(0.16, 0.84, 0.32, 1) both; }
+@keyframes curtain-open {
+  0% { clip-path: inset(0 0 100% 0); opacity: 0; filter: blur(8px); }
+  45% { filter: blur(0); opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; filter: blur(0); }
+}
+@keyframes suspense-pulse {
+  from { opacity: 0.45; transform: scale(0.86) rotate(-8deg); filter: blur(0.2px); }
+  to { opacity: 1; transform: scale(1.12) rotate(8deg); filter: blur(0); }
+}
+@keyframes suspense-appear {
+  0% { opacity: 0; transform: translateY(18px) scale(0.98); filter: blur(8px); }
+  55% { filter: blur(0); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .suspense-symbol, .suspense-content { animation: none; }
+}

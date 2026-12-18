@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
 import { Check, Copy, Link2, Share2 } from "lucide-react";
+import type { Gender } from "@contracts/cards";
 import { invitationUrl } from "./session";
+import { inviteLede, inviteWait } from "./tease";
 
-export function InvitePanel({ code, meName }: { code: string; meName: string }) {
+export function InvitePanel({ code, meName, gender }: { code: string; meName: string; gender: Gender }) {
   const [notice, setNotice] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const invite = invitationUrl(code);
@@ -34,7 +36,7 @@ export function InvitePanel({ code, meName }: { code: string; meName: string }) 
     <section className="waiting-view">
       <p className="eyebrow">أهلاً {meName}</p>
       <h1>بقي طرفان<br />وجهاز آخر.</h1>
-      <p className="lede">أرسل الدعوة إلى الطرف الآخر. بعد إدخال الاسم والجنس، تبدأ اللعبة على الجهازين تلقائياً.</p>
+      <p className="lede">{inviteLede(gender)} بعد إدخال الاسم والجنس تبدأ اللعبة على الجهازين.</p>
       <div className="invite-code" aria-label={`رمز الغرفة ${code}`}><bdi>{code}</bdi></div>
       <div className="invite-box">
         <label htmlFor="invite-link"><Link2 aria-hidden="true" /> رابط الدعوة</label>
@@ -45,7 +47,7 @@ export function InvitePanel({ code, meName }: { code: string; meName: string }) 
         </div>
         {notice && <p className="copy-notice" role="status"><Check aria-hidden="true" /> {notice}</p>}
       </div>
-      <div className="waiting-indicator" role="status"><span className="pulse-dot" /> بانتظار دخول الطرف الآخر…</div>
+      <div className="waiting-indicator" role="status"><span className="pulse-dot" /> {inviteWait(gender)}</div>
       <p className="privacy-note">لا ترسلا الرابط إلى غيركما. يمكن للطرف الآخر الانضمام مرة واحدة فقط.</p>
     </section>
   );

@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 import { Flame, Link2, ShieldCheck, Users } from "lucide-react";
 import type { Gender } from "@contracts/cards";
 import { trpc } from "@/providers/trpc";
+import { CoupleKiss } from "./LineArt";
+import { entrySubmit } from "./tease";
 
 type EntryScreenProps = {
   roomCode: string;
@@ -40,9 +42,10 @@ export function EntryScreen({ roomCode, pending, error, onCreate, onJoin, onNewR
       <section className="entry-layout">
         <header className="brand-header">
           <span className="brand-mark" aria-hidden="true"><Flame /></span>
-          <p className="eyebrow">ليلتكما. بلا حسابات. بلا متفرجين.</p>
+          <p className="eyebrow">ليلة خاصة. باب مغلق. جهازان.</p>
           <h1>روليت<br /><span>الإثارة</span></h1>
-          <p className="lede">بطاقة واحدة بتكليف مختلف لكل جهاز، و90 ثانية للتحدي، وسؤالان سريان لا ينكشفان إلا معاً.</p>
+          <CoupleKiss className="entry-hero" />
+          <p className="lede">تكليف جريء يختلف على كل جهاز، تسعون ثانية، وهمسة لا تُفتح إلا بينكما.</p>
         </header>
 
         <form className="entry-panel" onSubmit={submit}>
@@ -96,7 +99,7 @@ export function EntryScreen({ roomCode, pending, error, onCreate, onJoin, onNewR
 
           {error && <p className="error-message" role="alert">{error}</p>}
           <button className="primary-button" type="submit" disabled={pending || roomFull || genderTaken || Boolean(roomCode && !preview.data)}>
-            {pending ? "جارٍ تجهيز الغرفة…" : roomCode ? "ادخل الغرفة" : "أنشئ الغرفة واعرض الدعوة"}
+            {entrySubmit(gender, Boolean(roomCode), pending)}
           </button>
           {roomCode && (
             <button className="text-button entry-new-room" type="button" onClick={onNewRoom} disabled={pending}>
